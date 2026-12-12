@@ -1,0 +1,255 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from './BaseHead.astro';
+import Footer from './Footer.astro';
+import FormattedDate from './FormattedDate.astro';
+import Header from './Header.astro';
+import {
+	PROJECTS,
+	SITE_DESCRIPTION,
+	SITE_DESCRIPTION_EN,
+	SITE_TITLE,
+} from '../consts';
+import { getLocalizedPath, type Lang, ui } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const siteDesc = lang === 'zh' ? SITE_DESCRIPTION : SITE_DESCRIPTION_EN;
+
+const posts = (await getCollection('blog'))
+	.filter((post) => post.data.lang === lang)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 5);
+
+function postSlug(id: string) {
+	return id.replace(/^(zh|en)\//, '');
+}
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+	<head>
+		<BaseHead title={`${SITE_TITLE} · ${t.home.role}`} description={siteDesc} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="hero">
+				<span class="tag">{t.home.role}</span>
+				<h1>{t.home.headline}</h1>
+				<p class="intro">{t.home.intro}</p>
+				<div class="hero-cta">
+					<a class="btn-primary" href={getLocalizedPath('/blog', lang)}>{t.home.ctaPosts}</a>
+					<a class="btn-secondary" href={getLocalizedPath('/projects', lang)}>
+						{t.home.ctaProjects}
+					</a>
+				</div>
+			</section>
+
+			<section class="section">
+				<h2>{t.home.domainsTitle}</h2>
+				<div class="grid-2">
+					{
+						t.home.domains.map((domain) => (
+							<div class="card">
+								<h3>{domain.title}</h3>
+								<p class="muted">{domain.desc}</p>
+							</div>
+						))
+					}
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="section-head">
+					<h2>{t.home.featuredProjects}</h2>
+					<a href={getLocalizedPath('/projects', lang)}>{t.home.viewAll}</a>
+				</div>
+				<div class="grid-2">
+					{
+						PROJECTS.map((project) => (
+							<a
+								class="card project-card"
+								href={project.repoUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<div class="project-top">
+									<h3>{project.name}</h3>
+									<span class="arrow">↗</span>
+								</div>
+								<p class="muted">{project.summary[lang]}</p>
+								<div class="tags">
+									{project.tags.map((tag) => (
+										<span class="tag">{tag}</span>
+									))}
+								</div>
+							</a>
+						))
+					}
+				</div>
+			</section>
+
+			<section class="section">
+				<div class="section-head">
+					<h2>{t.home.latestPosts}</h2>
+					<a href={getLocalizedPath('/blog', lang)}>{t.home.viewAll}</a>
+				</div>
+				{
+					posts.length === 0 ? (
+						<p class="muted">{t.home.emptyPosts}</p>
+					) : (
+						<div class="post-list">
+							{posts.map((post) => (
+								<a
+									class="card post-card"
+									href={getLocalizedPath(`/blog/${postSlug(post.id)}/`, lang)}
+								>
+									<div class="post-meta">
+										<FormattedDate date={post.data.pubDate} />
+										<div class="tags">
+											{post.data.tags.map((tag) => (
+												<span class="tag">{tag}</span>
+											))}
+										</div>
+									</div>
+									<h3>{post.data.title}</h3>
+									<p class="muted">{post.data.description}</p>
+								</a>
+							))}
+						</div>
+					)
+				}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.hero {
+		padding: 1rem 0 2rem;
+		border-bottom: 1px solid var(--border);
+	}
+	.hero h1 {
+		margin-top: 0.85rem;
+		font-size: 2.15rem;
+	}
+	.intro {
+		color: var(--text-muted);
+		font-size: 1.05rem;
+		margin-bottom: 1.5rem;
+	}
+	.hero-cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+	.btn-primary,
+	.btn-secondary {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.55rem 1.15rem;
+		border-radius: 9px;
+		font-weight: 600;
+		font-size: 0.95rem;
+		text-decoration: none;
+	}
+	.btn-primary {
+		background: var(--accent);
+		color: #ffffff;
+	}
+	.btn-primary:hover {
+		opacity: 0.92;
+		text-decoration: none;
+	}
+	.btn-secondary {
+		background: var(--bg-elevated);
+		color: var(--text);
+		border: 1px solid var(--border);
+	}
+	.btn-secondary:hover {
+		border-color: var(--accent);
+		text-decoration: none;
+	}
+	.section {
+		margin-top: 2.75rem;
+	}
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		margin-bottom: 1rem;
+	}
+	.section-head h2 {
+		margin: 0;
+	}
+	.grid-2 {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+	.card h3 {
+		margin: 0 0 0.4rem 0;
+		font-size: 1.08rem;
+	}
+	.muted {
+		color: var(--text-muted);
+		margin: 0;
+		font-size: 0.94rem;
+	}
+	.project-card,
+	.post-card {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+	}
+	.project-card:hover,
+	.post-card:hover {
+		text-decoration: none;
+	}
+	.project-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.arrow {
+		color: var(--text-muted);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.75rem;
+	}
+	.post-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+	.post-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		color: var(--text-muted);
+		font-size: 0.85rem;
+		margin-bottom: 0.35rem;
+	}
+	.post-meta .tags {
+		margin-top: 0;
+	}
+	@media (max-width: 640px) {
+		.hero h1 {
+			font-size: 1.65rem;
+		}
+		.grid-2 {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,67 @@
+---
+import BaseHead from './BaseHead.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import { GITHUB_URL, SITE_TITLE } from '../consts';
+import { type Lang, ui } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+	<head>
+		<BaseHead title={`${t.about.title} · ${SITE_TITLE}`} description={t.about.lead} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<header class="page-header">
+				<span class="tag">{t.about.subtitle}</span>
+				<h1>{t.about.title}</h1>
+				<p class="lead">{t.about.lead}</p>
+			</header>
+
+			{
+				t.about.sections.map((sec) => (
+					<section class="about-section">
+						<h2>{sec.heading}</h2>
+						<ul>
+							{sec.items.map((item) => (
+								<li>{item}</li>
+							))}
+						</ul>
+					</section>
+				))
+			}
+
+			<p>
+				<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+					GitHub (@Solincc) →
+				</a>
+			</p>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-header {
+		margin-bottom: 2rem;
+	}
+	.page-header h1 {
+		margin-top: 0.65rem;
+	}
+	.lead {
+		color: var(--text-muted);
+		font-size: 1.05rem;
+	}
+	.about-section {
+		margin-bottom: 2rem;
+	}
+</style>

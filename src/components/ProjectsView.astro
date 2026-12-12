@@ -1,0 +1,96 @@
+---
+import BaseHead from './BaseHead.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import { PROJECTS, SITE_TITLE } from '../consts';
+import { type Lang, ui } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+	<head>
+		<BaseHead title={`${t.projects.title} · ${SITE_TITLE}`} description={t.projects.subtitle} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<header class="page-header">
+				<h1>{t.projects.title}</h1>
+				<p class="subtitle">{t.projects.subtitle}</p>
+			</header>
+
+			<div class="projects-grid">
+				{
+					PROJECTS.map((project) => (
+						<article class="card">
+							<div class="project-head">
+								<h2>{project.name}</h2>
+								<a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+									{t.projects.viewRepo}
+								</a>
+							</div>
+							<p class="summary">{project.summary[lang]}</p>
+							<ul class="highlights">
+								{project.highlights[lang].map((item) => (
+									<li>{item}</li>
+								))}
+							</ul>
+							<div class="tags">
+								{project.tags.map((tag) => (
+									<span class="tag">{tag}</span>
+								))}
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-header {
+		margin-bottom: 2rem;
+	}
+	.subtitle {
+		color: var(--text-muted);
+		margin: 0;
+	}
+	.projects-grid {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+	.project-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+	.project-head h2 {
+		margin: 0;
+		font-size: 1.3rem;
+	}
+	.summary {
+		margin: 0.75rem 0;
+	}
+	.highlights {
+		color: var(--text-muted);
+		font-size: 0.95rem;
+		margin-bottom: 0.85rem;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+</style>
